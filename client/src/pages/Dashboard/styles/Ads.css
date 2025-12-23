@@ -1,0 +1,22 @@
+.ads-filters-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.ads-filter-input,
+.ads-filter-select {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 200px;
+  font-size: 16px;
+  margin-left: 20px;
+}
+
+.ads-filter-select:focus,
+.ads-filter-input:focus {
+  outline: none;
+  border-color: #ff7800;
+  box-shadow: 0 0 5px rgba(255, 120, 0, 0.5);
+}

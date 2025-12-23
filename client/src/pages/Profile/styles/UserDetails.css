@@ -1,0 +1,60 @@
+.ud-container {
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  animation: fadeIn 0.4s ease-in-out;
+  width: 100%;
+}
+
+.ud-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.ud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.ud-item {
+  background: #fafafa;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.ud-item.full {
+  grid-column: span 2;
+}
+
+.ud-item label {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.ud-item p {
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.ud-status {
+  color: #ff6600;
+  font-weight: bold;
+}
+
+.ud-loading {
+  padding: 30px;
+  text-align: center;
+  color: #999;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,87 @@
+/* MAIN WRAPPER */
+.profile-wrapper {
+  display: flex;
+  width: 95%;
+  /* margin: 40px auto; */
+  font-family: "Poppins", sans-serif;
+  margin-top: 100px;
+}
+
+/* RIGHT CONTENT */
+.profile-content {
+  flex: 1;
+  padding: 30px;
+  height: 80vh;
+  width: 100%;
+  overflow-y: auto;
+}
+.profile-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* Section Boxes */
+.profile-section {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+.profile-section h3 {
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+}
+
+/* Insight Items */
+.insight-item {
+  display: flex;
+  justify-content: space-between;
+  background: #fafafa;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+/* Contacts List */
+.contact-list {
+  display: flex;
+  gap: 12px;
+}
+
+.circle {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #ff6600;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+.ads-filter{
+  margin-bottom: 15px;
+}
+
+/* Ads Filter Buttons */
+.ads-filter button {
+  background: #f0f0f0;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.ads-filter button.active {
+  background: #ff6600;
+  color: white;
+}
+
+.empty-info {
+  color: #777;
+  font-style: italic;
+}

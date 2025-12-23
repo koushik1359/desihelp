@@ -1,0 +1,70 @@
+.profile-sidebar {
+  width: 260px;
+  padding: 25px;
+  border-right: 1px solid #eaeaea;
+  text-align: center;
+  height: 100%;
+
+}
+
+.sidebar-avatar-box{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Avatar */
+.sidebar-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sidebar-avatar-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #ff6600;
+  color: #fff;
+  font-size: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sidebar-user-name {
+  font-size: 1.4rem;
+  margin-top: 10px;
+}
+
+.sidebar-user-email {
+  color: #777;
+  margin-bottom: 15px;
+}
+
+/* Sidebar Menu */
+.sidebar-menu-link-button {
+  display: block;
+  width: 98%;
+  padding: 8px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: none;
+  background: #f4f4f4;
+  cursor: pointer;
+  font-weight: 600;
+    color: #333;
+    text-decoration: none;
+}
+
+.sidebar-menu-link-button.active{
+    background: #ff6600;
+    color: white;
+}
+
+.sidebar-menu-link-button:hover {
+  background: #ff6600;
+  color: white;
+}
