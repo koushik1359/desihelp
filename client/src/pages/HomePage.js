@@ -10,7 +10,7 @@ const reviews = [
     photo: "/images/review1.star.jpg",
     rating: 5,
     review:
-      "Desi Connect made finding a roommate so easy! Highly recommend to everyone in Georgia’s Desi community.",
+      "Desi Help made finding a roommate so easy! Highly recommend to everyone in Georgia’s Desi community.",
   },
   {
     id: 2,
@@ -41,11 +41,11 @@ const HomePage = () => {
         <div className="hero-text">
           <h1 className="hero-heading">
             Looking for fast responses? Post your ad today on{" "}
-            <span className="highlight">Desi Connect</span> – Georgia’s Desi
+            <span className="highlight">Desi Help</span> – Georgia’s Desi
           </h1>
 
           <p className="hero-subtext">
-            <span className="orange-text">★</span> Desi Connect trusted
+            <span className="orange-text">★</span> Desi Help trusted
             classifieds since 2014!
           </p>
 
@@ -104,7 +104,7 @@ const HomePage = () => {
         {/* Right Content Section */}
         <div className="desi-hero-content">
           <h1 className="desi-hero-title">
-            Welcome to <span className="desi-highlight">Desi Connect</span>
+            Welcome to <span className="desi-highlight">Desi Help</span>
           </h1>
           <p className="desi-hero-description">
             Your trusted community hub for Georgia’s Desi network — buy, sell,

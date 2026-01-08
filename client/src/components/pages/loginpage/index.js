@@ -22,7 +22,7 @@ const Login = () => {
   return (
     <div className="login-container">
       <div className="login-card">
-        <h2 className="login-title">Desi Connect</h2>
+        <h2 className="login-title">Desi Help</h2>
         <p className="login-subtitle">Welcome back! Please login to continue.</p>
         <form onSubmit={handleSubmit} className="login-form">
 

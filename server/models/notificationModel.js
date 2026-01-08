@@ -2,6 +2,8 @@ const db = require("../config/db");
 
 exports.create = async (data) => {
   const { userId, title, message, redirectUrl, entityType, entityId } = data;
+  console.log("add data",data);
+  
 
   await db.query(
     `INSERT INTO notifications 
@@ -10,7 +12,7 @@ exports.create = async (data) => {
     [userId, title, message, redirectUrl, entityType, entityId]
   );
 };
-
+  
 exports.getByUserId = async (userId) => {
   const [rows] = await db.query(
     "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC",

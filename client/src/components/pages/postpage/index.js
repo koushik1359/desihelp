@@ -64,7 +64,7 @@ const PostedAds = () => {
           <h2 className="postads-welcome">Welcome, Priya!</h2>
           <h3 className="postads-location">Beorgban</h3>
           <p className="postads-subtext">
-            📣 Desi Connect's trusted classifieds since 2014!
+            📣 Desi Help's trusted classifieds since 2014!
           </p>
           <button className="postads-btn">Post Your Ads</button>
         </div>

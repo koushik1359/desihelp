@@ -16,7 +16,7 @@ const AdminDashboard = () => {
       <aside className="admindash-sidebar">
         <div className="admindash-sidebar-header">
           <div className="admindash-logo-circle">A</div>
-          <h3 className="admindash-logo-text">Desi Connect</h3>
+          <h3 className="admindash-logo-text">Desi Help</h3>
         </div>
 
         <ul className="admindash-sidebar-menu">

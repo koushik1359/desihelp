@@ -29,6 +29,8 @@ const Header = () => {
   // Fetch unread count
   useEffect(() => {
     if (!user) return;
+    console.log(user);
+    
 
     async function loadCount() {
       try {
@@ -62,7 +64,7 @@ const Header = () => {
       <header className="header-container">
         <div className="header-left-section">
           <img src="/images/logo.png" className="header-logo" alt="logo" />
-          <h1 className="header-title">Desi Connect</h1>
+          <h1 className="header-title">Desi Help</h1>
         </div>
 
         <nav className="header-nav">
@@ -89,7 +91,7 @@ const Header = () => {
                       <p className="dropdown-username">{user.name}</p>
                       <button className="dropdown-btn" onClick={() => window.location.href="/profile"}>Profile</button>
                       <button className="dropdown-btn">My Ads</button>
-                      <button className="dropdown-btn" onClick={() => window.location.href="/dashboard"}>Dashboard</button>
+                      {user.role === "admin" && <button className="dropdown-btn" onClick={() => window.location.href="/dashboard"}>Dashboard</button>}
                       <button className="dropdown-btn logout" onClick={handleLogout}>Logout</button>
                     </div>
                   )}

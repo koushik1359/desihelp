@@ -44,6 +44,8 @@ const adController = {
 
       const ad_id = await AdModel.createAd(adData, imageUrls);
       const adminUsers = await getAdminUsers();
+      console.log(adData);
+      
       await sendNotification({
         userId: adData.user_id,
         title: "Ad Created Successfully, Pending Approval",

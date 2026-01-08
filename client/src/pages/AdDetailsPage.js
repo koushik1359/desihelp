@@ -77,7 +77,7 @@ const AdDetailsPage = () => {
           {ad.images && ad.images.length > 0 ? (
             <>
               <img
-                src={baseUrlImg + ad.images[currentImage]}
+                src={ad.images[currentImage]}
                 alt={ad.title}
                 className="main-image"
               />

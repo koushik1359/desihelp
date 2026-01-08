@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import "./styles/PendingAds.css";
-import { baseUrlImg } from "../../Config/env";
 import { sendMessageApi } from "../../api/messageApi";
 import { updateAdStatus } from "../../api/AdApi";
 
@@ -58,13 +57,13 @@ const PendingAds = ({ ads, user }) => {
         </thead>
 
         <tbody>
-          {ads.map((ad) => (
+          {ads.map((ad) => ( 
             <tr key={ad.id} className="dc-pending-row">
               <td>
                 {ad.images && (
                   <img
                     className="dc-ad-image"
-                    src={`${baseUrlImg}${ad.images[0]}`}
+                    src={`${ad.images[0]}`}
                     alt="DC-Ad"
                   />
                 )}{" "}

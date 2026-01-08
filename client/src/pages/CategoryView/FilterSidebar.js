@@ -110,7 +110,7 @@ const FilterSidebar = ({ onApplyFilters, categoryId=4 }) => {
             className={`filter-btn full-btn ${
               selectedFilters.recently_added ? "active" : ""
             }`}
-            onClick={() =>
+            onClick={() => 
               setSelectedFilters((prev) => ({
                 ...prev,
                 recently_added: !prev.recently_added,
