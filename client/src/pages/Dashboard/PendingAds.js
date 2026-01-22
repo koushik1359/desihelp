@@ -8,12 +8,12 @@ const PendingAds = ({ ads, user }) => {
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
 
-  const reasonSuggestions = {
+  const reasonSuggestions = {         
     active: "We have successfully approved your ad. It is now published.",
     pending: "Your ad is under review. Some required documents are still pending. Please upload the missing documents or provide the necessary updates mentioned below.",
     deleted:
       "Your ad has been rejected due to policy violations. Please review and resubmit.",
-    expired: "Your ad has expired. Please renew it to make it visible again.",
+    expired: "Your ad has expired. Please renew it to make it visible again.", 
   };
 
   const openStatusPopup = (ad) => {

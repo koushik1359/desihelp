@@ -24,7 +24,7 @@ const Footer = () => {
       {/* 🔹 Second Section (Number + Website Name) */}
       <div className="footer-section footer-section-middle">
         <p className="footer-text">📞 +1 (404) 123-4567</p>
-        <p className="footer-texting">Terms & Conditions.com</p>
+        <p className="footer-texting">Terms & Conditions</p>
       </div>
 
       {/* 🔹 Third Section (View All + Social Media Icons) */}

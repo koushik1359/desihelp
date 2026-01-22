@@ -29,8 +29,6 @@ const Header = () => {
   // Fetch unread count
   useEffect(() => {
     if (!user) return;
-    console.log(user);
-    
 
     async function loadCount() {
       try {
@@ -55,7 +53,7 @@ const Header = () => {
   };
 
   const handlePostAd = () => {
-    if (!Cookies.get("jwtToken")) setOpenForm("signin");
+    if (!Cookies.get("jwtToken"))setOpenForm("signin");
     else setOpenForm("add");
   };
 
