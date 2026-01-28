@@ -26,7 +26,7 @@ const categoryFieldController = {
       }));
 
       const commonFilters = {
-      max_price: { label: "Max Price", min: 0, max: 50000, step: 100 },
+      max_price: { label: "Max Price", min: 0, max: 10000, step: 100 },
       recently_added: { label: "Recently Added", type: "boolean" },
       nearby_me: { label: "Nearby Me", type: "location" }
     };
@@ -49,7 +49,7 @@ const categoryFieldController = {
   addField: async (req, res) => {
     try {
       const { category_id } = req.params;
-      const { field_name, label, input_type, options, required, placeholder } =
+      const { field_name, label, input_typbe, options, required, placeholder } =
         req.body;
 
       if (!field_name || !label) {

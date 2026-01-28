@@ -23,6 +23,7 @@ const AddForm = () => {
   const [loadingLocation, setLoadingLocation] = useState(false);
 
   const userData = getUserDataFromCookies();
+  
 
   // 🔹 Load all categories
   useEffect(() => {
@@ -106,7 +107,6 @@ const AddForm = () => {
       location: address || "",
     };
 
-    console.log("🚀 Final Data Sent:", finalData);
 
     try {
       const response = await createAd(finalData, images);

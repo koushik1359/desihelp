@@ -45,7 +45,7 @@ const AdModel = {
         contact_phone,
         status,
         JSON.stringify(fields || {}),
-      ]
+      ],
     );
 
     const ad_id = result.insertId;
@@ -55,8 +55,8 @@ const AdModel = {
       const imageQueries = imageUrls.map((url) =>
         db.query(
           `INSERT INTO ad_images (ad_id, image_url, uploaded_at) VALUES (?, ?, NOW())`,
-          [ad_id, url]
-        )
+          [ad_id, url],
+        ),
       );
       await Promise.all(imageQueries);
     }
@@ -93,7 +93,7 @@ const AdModel = {
         status,
         JSON.stringify(fields || {}),
         id,
-      ]
+      ],
     );
 
     // Replace images if new ones are uploaded
@@ -102,8 +102,8 @@ const AdModel = {
       const imageQueries = imageUrls.map((url) =>
         db.query(
           `INSERT INTO ad_images (ad_id, image_url, uploaded_at) VALUES (?, ?, NOW())`,
-          [id, url]
-        )
+          [id, url],
+        ),
       );
       await Promise.all(imageQueries);
     }
@@ -114,7 +114,7 @@ const AdModel = {
   updateAdStatus: async (id, status) => {
     const [result] = await db.query(
       `UPDATE ads SET status=?, updated_at=NOW() WHERE id=?`,
-      [status, id]
+      [status, id],
     );
     return result.affectedRows;
   },
@@ -223,18 +223,26 @@ const AdModel = {
       date_from,
       date_to,
       price_min,
-      price_max,
+      max_price,
+      from_lat,
+      from_lng,
+      to_lat,
+      to_lng,
+      date,
+      time,
       type,
       location,
       lat,
       lng,
-      nearby,
+      rent_amount,
+      nearby = true,
       status,
       recent,
       page = 1,
       limit = 10,
     } = filters;
 
+    console.log(filters);
 
     let query = `
     SELECT 
@@ -264,9 +272,9 @@ const AdModel = {
     }
 
     // Price filter
-    if (price_min && price_max) {
+    if ( max_price) {
       query += " AND a.price BETWEEN ? AND ?";
-      params.push(price_min, price_max);
+      params.push(0, max_price);
     }
 
     if (type) {
@@ -300,14 +308,96 @@ const AdModel = {
 
     // Nearby filter (10km radius)
     let filteredRows = rows;
-    if (nearby === "true" && lat && lng) {
+    if (lat && lng) {
       filteredRows = rows.filter((ad) => {
         try {
           const loc = JSON.parse(ad.location);
           if (!loc.lat || !loc.lng) return false;
           const distance = haversine(lat, lng, loc.lat, loc.lng);
-          return distance <= 10;
+          return distance <= 20;
         } catch {
+          return false;
+        }
+      });
+    }
+
+    if (date) {
+      filteredRows = filteredRows.filter((ad) => {
+        try {
+          const fields = JSON.parse(ad.fields);
+          if (!fields.date) return false;
+          return fields.date === date;
+        } catch (err) {
+          return false;
+        }
+      });
+    }
+
+    if (time){
+      filteredRows = filteredRows.filter((ad) => {
+        try {
+          const fields = JSON.parse(ad.fields);
+          if (!fields.time) return false;
+          return fields.time === time;
+        } catch (err) {
+          return false;
+        }
+      });
+    }
+
+    if (rent_amount) {
+      filteredRows = filteredRows.filter((ad) => {
+        try {
+          const fields = JSON.parse(ad.fields);
+          if (!fields.rent_amount) return false;
+          return Number(fields.rent_amount) <= Number(rent_amount);
+        } catch (err) {
+          return false;
+        }
+      });
+    }
+
+    if (from_lat && from_lng) {
+      filteredRows = filteredRows.filter((ad) => {
+        try {
+          const fields = JSON.parse(ad.fields);
+
+          if (!fields.from_location) return false;
+
+          const fromDistance = haversine(
+            from_lat,
+            from_lng,
+            fields.from_location.lat,
+            fields.from_location.lng,
+          );
+
+          // ✅ BOTH must be within 20 KM
+          return fromDistance <= 20;
+        } catch (err) {
+          return false;
+        }
+      });
+    }
+
+
+
+    if (to_lat && to_lng) {
+      filteredRows = filteredRows.filter((ad) => {
+        try {
+          const fields = JSON.parse(ad.fields);
+
+          if (!fields.to_location) return false;
+
+          const toDistance = haversine(
+            to_lat,
+            to_lng,
+            fields.to_location.lat,
+            fields.to_location.lng,
+          );
+
+          // ✅ BOTH must be within 20 KM
+          return toDistance <= 20;
+        } catch (err) {
           return false;
         }
       });
@@ -336,7 +426,7 @@ const AdModel = {
         LEFT JOIN categories c ON a.category_id = c.id
         WHERE a.id = ?
         GROUP BY a.id`,
-      [id]
+      [id],
     );
     if (rows.length === 0) return null;
 
@@ -348,7 +438,6 @@ const AdModel = {
   },
 
   getAdsByUser: async (user_id, filters = {}) => {
-    
     const {
       search_key,
       category,

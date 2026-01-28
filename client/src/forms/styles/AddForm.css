@@ -280,6 +280,59 @@
   box-shadow: 0 4px 15px rgba(0,0,0,0.3);
 }
 
+.cf-search-box{
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.cf-search-box input{
+  flex: 1;
+  padding: 8px 10px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.cf-search-box input:focus {
+  border-color: #ff7a00;
+}
+
+.cf-search-box button{
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #ff7a00;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.cf-suggestions {
+  position: absolute;
+  top: 42px;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 9999;
+}
+
+.cf-suggestions li {
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.cf-suggestions li:hover {
+  background: #f2f2f2;
+}
+
+
 .cf-map-buttons {
   display: flex;
   justify-content: space-between;

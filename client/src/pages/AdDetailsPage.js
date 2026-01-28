@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getAdDetailsById } from "../api/AdApi";
-import { baseUrlImg } from "../Config/env";
 import "./styles/AdDetailsPage.css";
 import FormView from "../forms/FormView";
 
@@ -16,7 +15,6 @@ const AdDetailsPage = () => {
  
 
   useEffect(() => {
-
     const fetchAdDetails = async () => {
       try {
         setLoading(true);
@@ -58,12 +56,46 @@ const AdDetailsPage = () => {
     extraFields = {};
   }
 
+  // Convert key to label
+const formatLabel = (key) =>
+  key
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+// Detect location object
+const isLocationObject = (val) =>
+  typeof val === "object" && val?.lat && val?.lng;
+
+// Google Maps links
+const mapLink = (lat, lng) =>
+  `https://www.google.com/maps?q=${lat},${lng}`;
+
+const directionsLink = (from, to) =>
+  `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}`;
+
+
+
   const handleMapClick = () => {
     const { lat, lng } = locationData;
     if (lat && lng) {
       window.open(`https://www.google.com/maps?q=${lat},${lng}`, "_blank");
     }
   };
+
+  const getDistanceInKm = (lat1, lon1, lat2, lon2) => {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+
+  return (2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+};
+
 
   const handleCall = () => {
     if (ad.contact_phone) window.location.href = `tel:${ad.contact_phone}`;
@@ -111,7 +143,7 @@ const AdDetailsPage = () => {
             {ad.images.map((img, i) => (
               <img
                 key={i}
-                src={baseUrlImg + img}
+                src={img}
                 alt="thumb"
                 className={`thumb ${i === currentImage ? "active" : ""}`}
                 onClick={() => setCurrentImage(i)}
@@ -127,43 +159,79 @@ const AdDetailsPage = () => {
         <p className="ad-category">🏠 {ad.category_name}</p>
         <p className="ad-posted-by">👤 Posted by {ad.user_name}</p>
 
-        <div className="ad-price">${ad.price} / month</div>
+        <div className="ad-price">${ad.price}</div>
 
         <p className="ad-description">{ad.description}</p>
 
         {/* Property Details */}
-        {Object.keys(extraFields).length > 0 && (
-          <div className="property-details">
-            <h4>🏡 Property Details</h4>
-            <ul>
-              {extraFields.property_type && (
-                <li>
-                  <b>Type:</b> {extraFields.property_type}
-                </li>
-              )}
-              {extraFields.room_type && (
-                <li>
-                  <b>Room Type:</b> {extraFields.room_type}
-                </li>
-              )}
-              {extraFields.furnishing && (
-                <li>
-                  <b>Furnishing:</b> {extraFields.furnishing}
-                </li>
-              )}
-              {extraFields.available_from && (
-                <li>
-                  <b>Available From:</b> {extraFields.available_from}
-                </li>
-              )}
-              {extraFields.preferred_gender && (
-                <li>
-                  <b>Preferred Gender:</b> {extraFields.preferred_gender}
-                </li>
-              )}
-            </ul>
-          </div>
-        )}
+        {extraFields && Object.keys(extraFields).length > 0 && (
+  <div className="property-details">
+    <h4>Details</h4>
+    <ul>
+      {Object.entries(extraFields).map(([key, value]) => {
+        if (!value) return null;
+
+        // 📍 Location field
+        if (isLocationObject(value)) {
+          return (
+            <li key={key}>
+              <b>{formatLabel(key)}:</b>
+              <button
+                className="map-btn"
+                onClick={() =>
+                  window.open(mapLink(value.lat, value.lng), "_blank")
+                }
+              >
+                View on Map
+              </button>
+            </li>
+          );
+        }
+
+        // 🔢 Normal field
+        return (
+          <li key={key}>
+            <b>{formatLabel(key)}:</b> {String(value)}
+          </li>
+        );
+      })}
+    </ul>
+
+    {/* 🧭 FROM → TO directions */}
+    {isLocationObject(extraFields.from_location) &&
+      isLocationObject(extraFields.to_location) && (
+        <div className="route-section">
+          <p>
+            <b>Distance:</b>{" "}
+            {getDistanceInKm(
+              extraFields.from_location.lat,
+              extraFields.from_location.lng,
+              extraFields.to_location.lat,
+              extraFields.to_location.lng
+            )}{" "}
+            km
+          </p>
+
+          <button
+            className="map-btn"
+            onClick={() =>
+              window.open(
+                directionsLink(
+                  extraFields.from_location,
+                  extraFields.to_location
+                ),
+                "_blank"
+              )
+            }
+          >
+            View Directions
+          </button>
+        </div>
+      )}
+  </div>
+)}
+
+
 
         {/* Location */}
         {locationData.address && (

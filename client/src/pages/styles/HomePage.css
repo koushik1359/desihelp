@@ -7,6 +7,13 @@ body {
   color: #000;
 }
 
+.cf-location-icon-btn{
+  font-size: 20px;
+  color: #ff6600;
+  cursor: pointer;
+  margin-right: 8px;
+  margin-left: 0px;
+}
 .homepage-container {
   width: 100%;
   display: flex;

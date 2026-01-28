@@ -6,8 +6,11 @@ import AdsGrid from "./AdsGrid";
 import Pagination from "./Pagination";
 import { getAdsByCategory } from "../../api/AdApi";
 import { useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 const CategoryViewPage = () => {
+  const location = useLocation();
+const { markerPosition } = location.state || {};
   const { categoryId } = useParams();
   const [ads, setAds] = useState([]);
   const [filteredAds, setFilteredAds] = useState([]);
@@ -17,11 +20,19 @@ const CategoryViewPage = () => {
   const adsPerPage = 6; // Number of ads per page
 
   // Store filters here
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState(() => {
+  if (markerPosition) {
+    return {
+      lat: markerPosition[0],
+      lng: markerPosition[1],
+    };
+  }
+  return {};
+});
 
   useEffect(() => {
     fetchAds(filters);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line
   }, [categoryId]);
 
   // ✅ Fetch Ads function
@@ -32,7 +43,7 @@ const CategoryViewPage = () => {
       if (res?.data) {
         setAds(res.data);
         setFilteredAds(res.data);
-        setCurrentPage(1); // Reset page when new filters applied
+        setCurrentPage(1); 
       }
     } catch (error) {
       console.error("Error loading ads:", error);

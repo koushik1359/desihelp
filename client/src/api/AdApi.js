@@ -2,6 +2,8 @@ import axiosInstance from "./axiosInstance"; // make sure you already have baseU
 
 // ✅ Create new Ad (with images and data)
 export const createAd = async (adData, images) => {
+  console.log(adData);
+  
   try {
     const formData = new FormData();
 
@@ -98,11 +100,28 @@ export const updateAdStatus = async (adId, status) => {
 
 // ✅ Get Ads by Category
 export const getAdsByCategory = async (category_id, filters = {}) => {
-    console.log(category_id);
+  console.log("Filters", filters);
+  
+  
     
   try {
-    const query = new URLSearchParams(filters).toString();
-    const res = await axiosInstance.get(`/adds/category/${category_id}?${query}`);
+    const query = new URLSearchParams(filters);
+
+    // From location
+    if (filters.from_location) {
+      query.append("from_lat", filters.from_location.lat);
+      query.append("from_lng", filters.from_location.lng);
+    }
+
+    // To location
+    if (filters.to_location) {
+      query.append("to_lat", filters.to_location.lat);
+      query.append("to_lng", filters.to_location.lng);
+    }
+
+    console.log(query);
+    
+    const res = await axiosInstance.get(`/adds/category/${category_id}?${query.toString()}`);
     return res.data;
   } catch (error) {
     console.error("Error fetching ads by category:", error);

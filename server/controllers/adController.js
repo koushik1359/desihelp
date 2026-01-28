@@ -197,6 +197,7 @@ const adController = {
   getAdsByCategory: async (req, res) => {
     try {
       const { category_id } = req.params;
+      
       const ads = await AdModel.getAdsByCategory(category_id, req.query);
       res.status(200).json({
         success: true,

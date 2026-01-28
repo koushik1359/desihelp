@@ -1,7 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import CategoryPage from "../components/Categories";
 import "./styles/HomePage.css";
 import FormView from "../forms/FormView";
+import { getAllCategories } from "../api/categoryApi";
+import MapModal from "../forms/AddForm/MapModal";
+import { FaLocationDot } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
 
 const reviews = [
   {
@@ -29,10 +33,36 @@ const reviews = [
   },
 ];
 
-
 const HomePage = () => {
+  const navigate = useNavigate();
   const [activeInput, setActiveInput] = useState("");
   const [openForm, setOpenForm] = useState(false);
+  const [categories, setCategories] = useState("");
+  const [mapVisible, setMapVisible] = useState(false);
+  const [loadingLocation, setLoadingLocation] = useState(false);
+  const [address, setAddress] = useState("");
+  const [markerPosition, setMarkerPosition] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await getAllCategories();
+        setCategories(data?.data || []);
+      } catch (err) {
+        console.error("Error loading categories:", err);
+      }
+    })();
+  }, []);
+
+  const handleSearch = () => {
+    navigate(`/category/${selectedCategory}`, {
+      state: {
+        markerPosition,
+      },
+    });
+    
+  };
   return (
     <div className="homepage-container">
       {/* 🔹 Hero Section */}
@@ -45,30 +75,28 @@ const HomePage = () => {
           </h1>
 
           <p className="hero-subtext">
-            <span className="orange-text">★</span> Desi Help trusted
-            classifieds since 2014!
+            <span className="orange-text">★</span> Desi Help trusted classifieds
+            since 2014!
           </p>
 
           {/* Search Box */}
           <div className="search-box">
-            <input
-              type="text"
-              placeholder="Keyword"
-              className={`input-box ${
-                activeInput === "keyword" ? "active-input" : ""
-              }`}
-              onFocus={() => setActiveInput("keyword")}
-              onBlur={() => setActiveInput("")}
-            />
-            <input
-              type="text"
-              placeholder="Category"
-              className={`input-box ${
-                activeInput === "category" ? "active-input" : ""
-              }`}
-              onFocus={() => setActiveInput("category")}
-              onBlur={() => setActiveInput("")}
-            />
+            <select
+              className={`input-box ${activeInput === "category" ? "active-input" : ""}`}
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              <option value="" disabled>
+                Select Category
+              </option>
+              {categories &&
+                categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.category_name}
+                  </option>
+                ))}
+            </select>
+
             <input
               type="text"
               placeholder="Location"
@@ -77,8 +105,30 @@ const HomePage = () => {
               }`}
               onFocus={() => setActiveInput("location")}
               onBlur={() => setActiveInput("")}
+              value={address}
             />
-            <button className="search-btn">Search Ads</button>
+            <div className="cf-location-section">
+              <FaLocationDot
+                className="cf-location-icon-btn"
+                onClick={() => setMapVisible(true)}
+              />
+              {loadingLocation && (
+                <div className="cf-loader"></div> // 👈 Loader here
+              )}
+              {/* {address && <p className="cf-location-text"> {address}</p>} */}
+            </div>
+
+            {mapVisible && (
+              <MapModal
+                setMapVisible={setMapVisible}
+                setAddress={setAddress}
+                setMarkerPosition={setMarkerPosition}
+                setLoadingLocation={setLoadingLocation}
+              />
+            )}
+            <button onClick={handleSearch} className="search-btn">
+              Search Ads
+            </button>
           </div>
         </div>
       </section>

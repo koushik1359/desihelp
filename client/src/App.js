@@ -23,6 +23,7 @@ function App() {
         {/* ✅ Public Routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/category/:categoryId" element={<CategoryViewPage />} />
+        <Route path="/searches" element={<CategoryViewPage />} />
         <Route path="/adds" element={<CarAdsPage />} />
         <Route path="/profile/*" element={<Profile />} />
 
