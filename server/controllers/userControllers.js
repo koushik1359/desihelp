@@ -22,9 +22,9 @@ const getUserById = async (req, res) => {
   try {
 
     const user = await User.findById(req.params.userId);
-    
+
     if (!user) return res.status(404).json({ message: "User not found" });
-    
+
 
     res.status(200).json({
       id: user.id,
@@ -66,9 +66,14 @@ const getUsers = async (req, res) => {
   }
 };
 
+const updateUserProfile = async (req, res) => {
+  return res.status(501).json({ message: "Update profile not implemented" });
+};
+
 module.exports = {
   getUserProfile,
   getUserById,
   getAllUsers,
   getUsers,
+  updateUserProfile,
 };

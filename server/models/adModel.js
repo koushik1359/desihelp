@@ -7,9 +7,9 @@ function haversine(lat1, lon1, lat2, lon2) {
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -28,7 +28,7 @@ const AdModel = {
       contact_phone,
       fields,
     } = adData;
-    const status = "pending";
+    const status = "active"; // Auto-approve for testing
 
     const [result] = await db.query(
       `INSERT INTO ads 
@@ -272,7 +272,7 @@ const AdModel = {
     }
 
     // Price filter
-    if ( max_price) {
+    if (max_price) {
       query += " AND a.price BETWEEN ? AND ?";
       params.push(0, max_price);
     }
@@ -333,7 +333,7 @@ const AdModel = {
       });
     }
 
-    if (time){
+    if (time) {
       filteredRows = filteredRows.filter((ad) => {
         try {
           const fields = JSON.parse(ad.fields);

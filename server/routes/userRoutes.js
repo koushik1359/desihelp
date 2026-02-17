@@ -3,8 +3,9 @@ const express = require('express');
 // const { protect, authorize } = require('../middlewares/authMiddleware');
 // const { getUserById, getAllUsers, getUserDetails } = require('../controllers/userController');
 
-const {getAllUsers, getUserById, getUsers} = require("../controllers/userControllers");
+const { getAllUsers, getUserById, getUsers, updateUserProfile } = require("../controllers/userControllers");
 const { protect } = require('../middlewares/authMiddleware');
+const upload = require("../middlewares/upload");
 
 const router = express.Router();
 
@@ -12,6 +13,7 @@ const router = express.Router();
 router.get('/users', protect, getAllUsers);
 router.get('/users/all', getUsers);
 router.get(`/user/:userId`, getUserById);
+router.put(`/user/:userId`, upload, updateUserProfile);
 
 
 

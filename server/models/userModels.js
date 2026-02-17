@@ -21,7 +21,7 @@ const User = {
 
   getAdminUsers: async () => {
     const [rows] = await db.query(
-      `SELECT id AS userId, full_name FROM users
+      `SELECT id, full_name FROM users
         WHERE role = 'admin'`
     );
     return rows.length ? rows : null;

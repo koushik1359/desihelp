@@ -28,6 +28,7 @@ const reviews = [
     id: 3,
     name: "Rahul Mehta",
     photo: "/images/review3.start.jpg",
+    rating: 5,
     review:
       "The best Desi classifieds platform in Georgia — simple, fast, and trusted by the community.",
   },
@@ -61,7 +62,7 @@ const HomePage = () => {
         markerPosition,
       },
     });
-    
+
   };
   return (
     <div className="homepage-container">
@@ -100,9 +101,8 @@ const HomePage = () => {
             <input
               type="text"
               placeholder="Location"
-              className={`input-box ${
-                activeInput === "location" ? "active-input" : ""
-              }`}
+              className={`input-box ${activeInput === "location" ? "active-input" : ""
+                }`}
               onFocus={() => setActiveInput("location")}
               onBlur={() => setActiveInput("")}
               value={address}

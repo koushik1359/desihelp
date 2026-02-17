@@ -45,7 +45,7 @@ const adController = {
       const ad_id = await AdModel.createAd(adData, imageUrls);
       const adminUsers = await getAdminUsers();
       console.log(adData);
-      
+
       await sendNotification({
         userId: adData.user_id,
         title: "Ad Created Successfully, Pending Approval",
@@ -107,7 +107,7 @@ const adController = {
     } catch (error) {
       console.error("Error updating ad status:", error);
       res.status(500).json({ success: false, message: "Server error" });
-    } 
+    }
   },
 
   // ✅ Update Ad
@@ -157,21 +157,38 @@ const adController = {
   deleteAd: async (req, res) => {
     try {
       const { id } = req.params;
-      const affected = await AdModel.deleteAd(id);
 
-      if (!affected)
+      // Fetch ad details first to get user_id for notification
+      const adDetails = await AdModel.getAdDetailsById(id);
+
+      if (!adDetails) {
         return res
           .status(404)
           .json({ success: false, message: "Ad not found" });
+      }
 
-      await sendNotification({
-        userId: req.body.user_id, // or get from DB
-        title: "Ad Deleted",
-        message: "Your listing has been removed.",
-        redirectUrl: `/my-ads`,
-        entityType: "ad",
-        entityId: req.params.id,
-      });
+      const affected = await AdModel.deleteAd(id);
+
+      if (!affected) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Ad not found" });
+      }
+
+      // Send notification to the ad owner
+      try {
+        await sendNotification({
+          userId: adDetails.user_id,
+          title: "Ad Deleted",
+          message: "Your listing has been removed.",
+          redirectUrl: `/my-ads`,
+          entityType: "ad",
+          entityId: id,
+        });
+      } catch (notifError) {
+        console.warn("Failed to send delete notification:", notifError);
+        // Don't fail the delete if notification fails
+      }
 
       res
         .status(200)
@@ -197,7 +214,7 @@ const adController = {
   getAdsByCategory: async (req, res) => {
     try {
       const { category_id } = req.params;
-      
+
       const ads = await AdModel.getAdsByCategory(category_id, req.query);
       res.status(200).json({
         success: true,
@@ -209,7 +226,7 @@ const adController = {
       res.status(500).json({ success: false, message: "Server error" });
     }
   },
-  
+
 
   getAdDetailsById: async (req, res) => {
     try {
@@ -236,7 +253,7 @@ const adController = {
   getPendingAds: async (req, res) => {
     try {
       const ads = await AdModel.getAllAds({ ...req.query, active: "false" });
-      
+
       res.status(200).json({ success: true, count: ads.length, data: ads });
     } catch (error) {
       console.error("Error fetching pending ads:", error);

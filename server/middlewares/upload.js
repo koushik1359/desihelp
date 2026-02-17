@@ -15,11 +15,38 @@ const upload = (req, res, next) => {
         return next();
       }
 
-      const folder = req.body.folder || "general";
+      const folder = (req.body.folder || "general").replace(/["']/g, "").trim();
       req.uploadedFiles = [];
 
+      // Check if SFTP is configured
+      const useSFTP = process.env.FTP_HOST && process.env.FTP_USER;
+
+      const fs = require('fs');
+      const path = require('path');
+
       for (const file of req.files) {
-        const fileUrl = await uploadToWebHosting(file, folder);
+        let fileUrl;
+
+        if (useSFTP) {
+          fileUrl = await uploadToWebHosting(file, folder);
+        } else {
+          // Local Storage Fallback
+          const timestamp = Date.now();
+          const ext = path.extname(file.originalname);
+          const filename = `${folder}-${timestamp}${ext}`;
+
+          const uploadDir = path.join(__dirname, "../uploads", folder);
+          if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+          }
+
+          const filePath = path.join(uploadDir, filename);
+          fs.writeFileSync(filePath, file.buffer);
+
+          // Return relative URL
+          fileUrl = `/uploads/${folder}/${filename}`;
+        }
+
         req.uploadedFiles.push({
           field: file.fieldname,
           url: fileUrl,
@@ -29,8 +56,8 @@ const upload = (req, res, next) => {
 
       next();
     } catch (error) {
-      console.error("SFTP upload error:", error);
-      res.status(500).json({ message: "Upload failed" });
+      console.error("Upload error:", error);
+      res.status(500).json({ message: "Upload failed", error: error.message });
     }
   });
 };
