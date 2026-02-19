@@ -5,8 +5,8 @@ import Constants from "expo-constants";
 // on the Android emulator.
 const ENV = {
     dev: {
-        apiUrl: "http://192.168.1.235:4000/api",
-        imgUrl: "http://192.168.1.235:4000",
+        apiUrl: "http://192.168.2.166:4000/api",
+        imgUrl: "http://192.168.2.166:4000",
     },
     prod: {
         // TODO: REPLACE WITH YOUR ACTUAL PRODUCTION SERVER URL BEFORE BUILDING

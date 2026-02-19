@@ -31,6 +31,23 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/notifications", notificationRoutes);
 
+// ✅ Health Check Endpoint (For Debugging)
+app.get("/api/health", (req, res) => {
+  console.log("Health Check Request Received from:", req.ip);
+  res.json({
+    status: "ok",
+    message: "Server is reachable",
+    timestamp: new Date().toISOString(),
+    ip: req.ip
+  });
+});
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+  console.error("🔥 GLOBAL_ERROR:", err.stack);
+  res.status(500).json({ message: "Internal Server Error", error: err.message });
+});
+
 // Root
 app.get("/", (req, res) => {
   res.send("🚀 DesiConnect API Running...");
