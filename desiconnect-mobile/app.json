@@ -38,6 +38,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "00b75997-23ec-4f88-b2f4-8ebdb9ba45d0"
+      }
+    }
   }
 }

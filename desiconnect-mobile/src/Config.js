@@ -5,29 +5,17 @@ import Constants from "expo-constants";
 // on the Android emulator.
 const ENV = {
     dev: {
-        apiUrl: "http://<DYNAMIC_IP>:4000/api", // NOTE: This is overridden by getEnvVars() below
-        imgUrl: "http://<DYNAMIC_IP>:4000",
+        apiUrl: "https://api.desihelp.online/api/",
+        imgUrl: "https://desihelp.online",
     },
     prod: {
-        // TODO: REPLACE WITH YOUR ACTUAL PRODUCTION SERVER URL BEFORE BUILDING
-        apiUrl: "https://your-production-api.com/api",
-        imgUrl: "https://your-production-api.com",
+        apiUrl: "https://api.desihelp.online/api/",
+        imgUrl: "https://desihelp.online",
     },
 };
 
 const getEnvVars = (env = Constants.expoConfig.releaseChannel) => {
-    // Logic to determine env (simplified for now)
-    if (env === undefined || env === null || env.indexOf("cardinal") !== -1) {
-        // 🌟 DYNAMIC IP DETECTION (Works for LAN & Emulators)
-        const debuggerHost = Constants.expoConfig.hostUri;
-        const localhost = debuggerHost ? debuggerHost.split(":")[0] : "localhost";
-
-        // Use dynamically detected IP instead of hardcoded one
-        return {
-            apiUrl: `http://${localhost}:4000/api`,
-            imgUrl: `http://${localhost}:4000`,
-        };
-    }
+    // 🌟 Always use Production API for now as per user request
     return ENV.prod;
 };
 

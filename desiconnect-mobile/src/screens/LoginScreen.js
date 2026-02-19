@@ -42,8 +42,9 @@ const LoginScreen = ({ navigation }) => {
                         <View>
                             <Text className="text-gray-600 mb-1">Email</Text>
                             <TextInput
-                                className="w-full border border-gray-300 rounded-lg p-3 text-lg"
+                                className="w-full border border-gray-300 rounded-lg p-3 text-lg text-black bg-white"
                                 placeholder="Enter your email"
+                                placeholderTextColor="#9CA3AF"
                                 keyboardType="email-address"
                                 autoCapitalize="none"
                                 value={email}
@@ -54,8 +55,9 @@ const LoginScreen = ({ navigation }) => {
                         <View className="mt-4">
                             <Text className="text-gray-600 mb-1">Password</Text>
                             <TextInput
-                                className="w-full border border-gray-300 rounded-lg p-3 text-lg"
+                                className="w-full border border-gray-300 rounded-lg p-3 text-lg text-black bg-white"
                                 placeholder="Enter your password"
+                                placeholderTextColor="#9CA3AF"
                                 secureTextEntry
                                 value={password}
                                 onChangeText={setPassword}
