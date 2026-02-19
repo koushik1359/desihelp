@@ -2,6 +2,8 @@ import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import ENV from "../Config";
 
+console.log("🚀 Axios Base URL:", ENV.apiUrl);
+
 const axiosInstance = axios.create({
     baseURL: ENV.apiUrl,
     timeout: 15000, // 15 seconds timeout
