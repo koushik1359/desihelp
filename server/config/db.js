@@ -1,7 +1,7 @@
 const mysql = require("mysql2/promise");
 
 // Create MySQL connection pool
-const db = mysql.createPool({
+const dbConfig = {
   host: process.env.DB_HOST || "localhost",
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
@@ -9,7 +9,11 @@ const db = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-});
+};
+
+console.log("🛠️ DB Config:", { ...dbConfig, password: "****" }); // Debug Log
+
+const db = mysql.createPool(dbConfig);
 
 // 🔥 Force a connection test at startup
 (async () => {

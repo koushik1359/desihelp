@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body {
+            padding: 0;
+            margin: 0;
+            background-color: #e5e7eb;
+        }
+
+        html,
+        body,
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* A simple loader while map initializes */
+        #loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: sans-serif;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader">Loading Map...</div>
+    <div id="map" style="display: none;"></div>
+    <script>
+        var map, marker;
+        var initialized = false;
+
+        function initMap(lat, lon) {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('map').style.display = 'block';
+
+            if (initialized) {
+                map.setView([lat, lon], 13);
+                marker.setLatLng([lat, lon]);
+                return;
+            }
+
+            map = L.map('map', { zoomControl: false }).setView([lat, lon], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+
+            // When user drags the map, keep marker in center
+            map.on('move', function () {
+                marker.setLatLng(map.getCenter());
+            });
+
+            // When map drag ends, send coordinates to React Native
+            map.on('moveend', function () {
+                var center = map.getCenter();
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    lat: center.lat,
+                    lon: center.lng
+                }));
+            });
+
+            // When marker is dragged, send coordinates
+            marker.on('dragend', function (e) {
+                var position = marker.getLatLng();
+                map.panTo(position); // Center map on marker
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    lat: position.lat,
+                    lon: position.lng
+                }));
+            });
+
+            initialized = true;
+        }
+
+        // Listen for messages from React Native to move the map programmatically or initialize it
+        document.addEventListener('message', function (event) {
+            try {
+                var data = JSON.parse(event.data);
+                if (data.lat && data.lon) {
+                    initMap(data.lat, data.lon);
+                }
+            } catch (e) { }
+        });
+
+        // For iOS WebView
+        window.addEventListener('message', function (event) {
+            try {
+                var data = JSON.parse(event.data);
+                if (data.lat && data.lon) {
+                    initMap(data.lat, data.lon);
+                }
+            } catch (e) { }
+        });
+    </script>
+</body>
+
+</html>

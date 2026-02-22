@@ -16,8 +16,24 @@ const AdDetailsScreen = ({ route, navigation }) => {
     const [currentUser, setCurrentUser] = useState(null);
 
     useEffect(() => {
-        fetchAdData();
-        getCurrentUser().then(u => setCurrentUser(u)).catch(() => { });
+        const checkAuthAndFetchData = async () => {
+            try {
+                const user = await getCurrentUser();
+                if (!user) {
+                    Alert.alert("Login Required", "Please log in to view ad details.", [
+                        { text: "OK", onPress: () => navigation.replace("Login") }
+                    ]);
+                    return;
+                }
+                setCurrentUser(user);
+                await fetchAdData();
+            } catch (error) {
+                console.error("Auth check failed:", error);
+                navigation.goBack();
+            }
+        };
+
+        checkAuthAndFetchData();
     }, []);
 
     const fetchAdData = async () => {

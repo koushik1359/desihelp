@@ -23,7 +23,9 @@ const ProfileScreen = ({ navigation }) => {
         try {
             const currentUser = await getCurrentUser();
             if (!currentUser) {
-                navigation.replace("Login");
+                Alert.alert("Login Required", "Please log in to view your profile.", [
+                    { text: "OK", onPress: () => navigation.replace("Login") }
+                ]);
                 return;
             }
             setUser(currentUser);

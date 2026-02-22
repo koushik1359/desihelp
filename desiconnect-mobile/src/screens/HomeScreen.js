@@ -146,11 +146,11 @@ const HomeScreen = ({ navigation }) => {
                     <TouchableOpacity onPress={() => navigation.navigate("Search")} className="p-2">
                         <Ionicons name="search" size={22} color="gray" />
                     </TouchableOpacity>
+                    <TouchableOpacity onPress={() => navigation.navigate("AddAd")} className="bg-orange-600 px-3 py-1.5 rounded-full mr-1">
+                        <Text className="text-white font-bold text-xs">Post Ad</Text>
+                    </TouchableOpacity>
                     {user ? (
                         <View className="flex-row items-center gap-2">
-                            <TouchableOpacity onPress={() => navigation.navigate("AddAd")} className="bg-orange-600 px-3 py-1.5 rounded-full mr-1">
-                                <Text className="text-white font-bold text-xs">Post Ad</Text>
-                            </TouchableOpacity>
                             <TouchableOpacity onPress={() => navigation.navigate("Notifications")} className="p-1 rounded-full bg-gray-50 border border-gray-100">
                                 <Ionicons name="notifications-outline" size={22} color="#4b5563" />
                             </TouchableOpacity>
@@ -159,8 +159,8 @@ const HomeScreen = ({ navigation }) => {
                             </TouchableOpacity>
                         </View>
                     ) : (
-                        <TouchableOpacity onPress={() => navigation.navigate("Login")} className="bg-orange-600 px-4 py-2 rounded-full">
-                            <Text className="text-white font-bold">Login</Text>
+                        <TouchableOpacity onPress={() => navigation.navigate("Login")} className="bg-gray-100 px-4 py-1.5 rounded-full border border-gray-200">
+                            <Text className="text-gray-900 font-bold text-xs">Login</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -347,7 +347,7 @@ const HomeScreen = ({ navigation }) => {
                     Your trusted community hub for Georgia’s Desi network — buy, sell, rent, or post ads with confidence. Connecting people since <Text className="font-bold">2014</Text>.
                 </Text>
                 <TouchableOpacity
-                    onPress={() => user ? navigation.navigate("AddAd") : navigation.navigate("Login")}
+                    onPress={() => navigation.navigate("AddAd")}
                     className="bg-gray-900 px-8 py-3 rounded-full shadow-lg active:bg-gray-800"
                 >
                     <Text className="text-white font-bold text-lg">Post Your Ad</Text>

@@ -24,8 +24,9 @@ const ChatScreen = ({ route, navigation }) => {
         const init = async () => {
             const currentUser = await getCurrentUser();
             if (!currentUser) {
-                Alert.alert("Error", "You must be logged in to chat.");
-                navigation.goBack();
+                Alert.alert("Login Required", "You must be logged in to chat.", [
+                    { text: "OK", onPress: () => navigation.replace("Login") }
+                ]);
                 return;
             }
             setUser(currentUser);

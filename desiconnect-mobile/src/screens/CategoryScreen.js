@@ -169,7 +169,7 @@ const CategoryScreen = ({ route, navigation }) => {
     const activeFilterCount = Object.keys(appliedFilters).filter(key => appliedFilters[key]).length;
 
     return (
-        <SafeAreaView className="flex-1 bg-gray-50 from-gray-50 to-white" edges={['left', 'right']}>
+        <SafeAreaView className="flex-1 bg-gray-50 from-gray-50 to-white" edges={['top', 'left', 'right']}>
             <View className="px-4 py-3 flex-row items-center bg-white border-b border-gray-100">
                 <TouchableOpacity onPress={() => navigation.goBack()} className="p-2 mr-2">
                     <Ionicons name="arrow-back" size={24} color="black" />
@@ -220,7 +220,7 @@ const CategoryScreen = ({ route, navigation }) => {
 
             {/* Filter Modal */}
             <Modal visible={showFilterModal} animationType="slide" presentationStyle="pageSheet">
-                <View className="flex-1 bg-white">
+                <SafeAreaView className="flex-1 bg-white" edges={['top']}>
                     <View className="px-4 py-4 border-b border-gray-100 flex-row justify-between items-center bg-gray-50">
                         <Text className="text-xl font-bold text-gray-900">Filters</Text>
                         <TouchableOpacity onPress={() => setShowFilterModal(false)}>
@@ -347,7 +347,7 @@ const CategoryScreen = ({ route, navigation }) => {
                             <Text className="text-white font-bold text-lg">Apply Filters</Text>
                         </TouchableOpacity>
                     </View>
-                </View>
+                </SafeAreaView>
             </Modal>
 
         </SafeAreaView>

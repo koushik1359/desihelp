@@ -38,8 +38,19 @@ export const logoutUser = async () => {
 // Get Current User (from API or Local Storage)
 export const getCurrentUser = async () => {
     try {
-        const user = await SecureStore.getItemAsync("user");
-        return user ? JSON.parse(user) : null;
+        const userStr = await SecureStore.getItemAsync("user");
+        if (!userStr) return null;
+
+        const user = JSON.parse(userStr);
+        // Ensure user actually has an ID and isn't just an empty object
+        if (user && user.id) {
+            return user;
+        } else {
+            // Invalid data stored, clean it up
+            await SecureStore.deleteItemAsync("user");
+            await SecureStore.deleteItemAsync("jwtToken");
+            return null;
+        }
     } catch (error) {
         return null;
     }

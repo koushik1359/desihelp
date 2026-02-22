@@ -33,13 +33,17 @@ const ProfileSettingsScreen = ({ navigation }) => {
     const loadUserData = async () => {
         try {
             const currentUser = await getCurrentUser();
-            if (currentUser) {
-                setUser(currentUser);
-                setForm(prev => ({
-                    ...prev,
-                    email: currentUser.email || '',
-                }));
+            if (!currentUser) {
+                Alert.alert("Login Required", "Please log in to view settings.", [
+                    { text: "OK", onPress: () => navigation.replace("Login") }
+                ]);
+                return;
             }
+            setUser(currentUser);
+            setForm(prev => ({
+                ...prev,
+                email: currentUser.email || '',
+            }));
         } catch (error) {
             console.error('Error loading user:', error);
         } finally {

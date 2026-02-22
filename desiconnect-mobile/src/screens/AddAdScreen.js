@@ -8,7 +8,7 @@ import { getCurrentUser } from "../api/authApi";
 import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MapModal from '../components/MapModal';
-// import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 const AddAdScreen = ({ navigation, route }) => {
     // Check if we're in edit mode
@@ -40,8 +40,10 @@ const AddAdScreen = ({ navigation, route }) => {
     const [currentUser, setCurrentUser] = useState(null);
 
     // Date Picker State
-    const [showDatePicker, setShowDatePicker] = useState(false);
-    const [currentDateField, setCurrentDateField] = useState(null);
+    const [showDatePicker, setShowDatePicker] = useState({}); // Example: { 'Travel Date': true }
+
+    // Dynamic Map State
+    const [activeLocationField, setActiveLocationField] = useState(null);
 
 
     useEffect(() => {
@@ -55,15 +57,26 @@ const AddAdScreen = ({ navigation, route }) => {
     // 1. Load Categories & User
     const loadInitialData = async () => {
         try {
+            setLoading(true);
             const [cats, user] = await Promise.all([
                 getAllCategories(),
                 getCurrentUser()
             ]);
+
+            if (!user) {
+                Alert.alert("Login Required", "Please log in to post an ad.", [
+                    { text: "OK", onPress: () => navigation.replace("Login") }
+                ]);
+                return;
+            }
+
             setCategories(cats);
             setCurrentUser(user);
         } catch (error) {
             console.error("Init Error", error);
             Alert.alert("Error", "Failed to load categories.");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -137,6 +150,26 @@ const AddAdScreen = ({ navigation, route }) => {
         setDynamicFields(prev => ({ ...prev, [key]: value }));
     };
 
+    const handleDynamicDateChange = (event, selectedDate, key) => {
+        setShowDatePicker(prev => ({ ...prev, [key]: false }));
+        if (selectedDate) {
+            handleDynamicChange(key, selectedDate.toISOString().split('T')[0]); // YYYY-MM-DD
+        }
+    };
+
+    const handleDynamicLocationSelect = (location) => {
+        if (activeLocationField) {
+            // Match the web app structure: value is an object with { address, lat, lng }
+            handleDynamicChange(activeLocationField, {
+                address: location.address,
+                lat: location.latitude,
+                lng: location.longitude
+            });
+            setActiveLocationField(null);
+            setShowMapModal(false);
+        }
+    };
+
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -154,11 +187,16 @@ const AddAdScreen = ({ navigation, route }) => {
     };
 
     const handleLocationSelect = (location) => {
-        setLocationInput(location.address);
-        setLocationCoords({
-            latitude: location.latitude,
-            longitude: location.longitude
-        });
+        if (activeLocationField) {
+            handleDynamicLocationSelect(location);
+        } else {
+            // Static basic location
+            setLocationInput(location.address);
+            setLocationCoords({
+                latitude: location.latitude,
+                longitude: location.longitude
+            });
+        }
     };
 
     const handleSubmit = async () => {
@@ -204,15 +242,43 @@ const AddAdScreen = ({ navigation, route }) => {
 
     const renderDynamicInput = (field) => {
         const key = field.field_name || field.name;
+        const type = field.input_type || field.field_type;
+        const isLocationField = ["from_location", "to_location"].includes(key.toLowerCase());
 
-        if (field.field_type === 'text' || field.field_type === 'number') {
+        // 1. SPECIAL LOCATION FIELDS (from_location, to_location)
+        if (isLocationField) {
+            const displayAddress = dynamicFields[key]?.address || dynamicFields[key] || "";
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <TouchableOpacity
+                        onPress={() => {
+                            setActiveLocationField(key);
+                            setShowMapModal(true);
+                        }}
+                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex-row items-center justify-between"
+                    >
+                        <View className="flex-row items-center flex-1">
+                            <Ionicons name="location-outline" size={20} color="#ea580c" />
+                            <Text className={`ml-2 flex-1 ${displayAddress ? 'text-gray-900' : 'text-gray-400'}`} numberOfLines={1}>
+                                {displayAddress || "Enter or select location"}
+                            </Text>
+                        </View>
+                        <Ionicons name={displayAddress ? "create-outline" : "chevron-forward"} size={20} color="gray" />
+                    </TouchableOpacity>
+                </View>
+            );
+        }
+
+        // 2. TEXT & NUMBER
+        if ((type === 'text' || type === 'number') && !isLocationField) {
+            return (
+                <View key={field.id} className="mb-4">
+                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
                     <TextInput
                         className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base"
-                        placeholder={field.placeholder || `Enter ${field.field_label}`}
-                        keyboardType={field.field_type === 'number' ? 'numeric' : 'default'}
+                        placeholder={field.placeholder || `Enter ${field.field_label || field.label || key}`}
+                        keyboardType={type === 'number' ? 'numeric' : 'default'}
                         onChangeText={(text) => handleDynamicChange(key, text)}
                         value={dynamicFields[key] || ""}
                     />
@@ -220,7 +286,24 @@ const AddAdScreen = ({ navigation, route }) => {
             );
         }
 
-        if (field.field_type === 'select') {
+        // 3. TEXTAREA
+        if (type === 'textarea' && !isLocationField) {
+            return (
+                <View key={field.id} className="mb-4">
+                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <TextInput
+                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base min-h-[100px]"
+                        placeholder={field.placeholder || `Enter ${field.field_label || field.label || key}`}
+                        multiline
+                        textAlignVertical="top"
+                        onChangeText={(text) => handleDynamicChange(key, text)}
+                        value={dynamicFields[key] || ""}
+                    />
+                </View>
+            );
+        }
+
+        if (type === 'select') {
             // Parse options if string
             let options = [];
             try {
@@ -229,7 +312,7 @@ const AddAdScreen = ({ navigation, route }) => {
 
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
                     {/* Simplified Select uses a horizontal scrollview of chips for now */}
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                         {options.map((opt, idx) => (
@@ -246,10 +329,10 @@ const AddAdScreen = ({ navigation, route }) => {
             );
         }
 
-        if (field.field_type === 'boolean') {
+        if (type === 'boolean') {
             return (
                 <View key={field.id} className="mb-4 flex-row items-center justify-between">
-                    <Text className="text-gray-700 font-medium">{field.field_label}</Text>
+                    <Text className="text-gray-700 font-medium">{field.field_label || field.label || key}</Text>
                     <Switch
                         value={!!dynamicFields[key]}
                         onValueChange={(val) => handleDynamicChange(key, val)}
@@ -259,18 +342,27 @@ const AddAdScreen = ({ navigation, route }) => {
             );
         }
 
-        if (field.field_type === 'date') {
+        if (type === 'date' && !isLocationField) {
+            const dateValue = dynamicFields[key] ? new Date(dynamicFields[key]) : new Date();
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
                     <TouchableOpacity
-                        onPress={() => { setCurrentDateField(key); setShowDatePicker(true); }}
+                        onPress={() => setShowDatePicker(prev => ({ ...prev, [key]: true }))}
                         className="bg-gray-50 border border-gray-200 rounded-lg p-3"
                     >
-                        <Text className="text-gray-800">
-                            {dynamicFields[key] ? new Date(dynamicFields[key]).toDateString() : "Select Date"}
+                        <Text className={`text-base ${dynamicFields[key] ? 'text-gray-900' : 'text-gray-400'}`}>
+                            {dynamicFields[key] ? dateValue.toDateString() : "mm/dd/yyyy"}
                         </Text>
                     </TouchableOpacity>
+                    {showDatePicker[key] && (
+                        <DateTimePicker
+                            value={dateValue}
+                            mode="date"
+                            display="default"
+                            onChange={(event, date) => handleDynamicDateChange(event, date, key)}
+                        />
+                    )}
                 </View>
             );
         }
@@ -303,7 +395,15 @@ const AddAdScreen = ({ navigation, route }) => {
                     <Ionicons name="chevron-down" size={20} color="gray" />
                 </TouchableOpacity>
 
-                {/* 2. Basic Info */}
+                {/* 2. Dynamic Fields (matching web app order) */}
+                {categoryFields.length > 0 && (
+                    <View className="mb-6">
+                        <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Additional Details</Text>
+                        {categoryFields.map(renderDynamicInput)}
+                    </View>
+                )}
+
+                {/* 3. Basic Info */}
                 <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Basic Details</Text>
 
                 <View className="mb-4">
@@ -328,7 +428,10 @@ const AddAdScreen = ({ navigation, route }) => {
                 <View className="mb-4">
                     <Text className="text-gray-700 font-medium mb-1">Location *</Text>
                     <TouchableOpacity
-                        onPress={() => setShowMapModal(true)}
+                        onPress={() => {
+                            setActiveLocationField(null); // Ensure it's for static basic details
+                            setShowMapModal(true);
+                        }}
                         className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex-row items-center justify-between"
                     >
                         <View className="flex-row items-center flex-1">
@@ -357,13 +460,7 @@ const AddAdScreen = ({ navigation, route }) => {
                     />
                 </View>
 
-                {/* 3. Dynamic Fields */}
-                {categoryFields.length > 0 && (
-                    <View className="mb-6">
-                        <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Additional Details</Text>
-                        {categoryFields.map(renderDynamicInput)}
-                    </View>
-                )}
+
 
                 {/* 4. Contact Info */}
                 <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Contact Info</Text>
@@ -461,7 +558,6 @@ const AddAdScreen = ({ navigation, route }) => {
             </Modal>
 
 
-            {/* Date Picker (Platform specific handling logic omitted for brevity, using simple modal approach if needed or specific libs) */}
 
             {/* Map Modal */}
             <MapModal

@@ -19,7 +19,9 @@ const NotificationsScreen = ({ navigation }) => {
         try {
             const user = await getCurrentUser();
             if (!user) {
-                setLoading(false);
+                Alert.alert("Login Required", "Please log in to view notifications.", [
+                    { text: "OK", onPress: () => navigation.replace("Login") }
+                ]);
                 return;
             }
             setCurrentUser(user);

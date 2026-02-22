@@ -21,10 +21,14 @@ const MyAdsScreen = ({ navigation }) => {
     const loadUserAndAds = async () => {
         try {
             const currentUser = await getCurrentUser();
-            if (currentUser) {
-                setUser(currentUser);
-                await fetchUserAds(currentUser.id);
+            if (!currentUser) {
+                Alert.alert("Login Required", "Please log in to view your ads.", [
+                    { text: "OK", onPress: () => navigation.replace("Login") }
+                ]);
+                return;
             }
+            setUser(currentUser);
+            await fetchUserAds(currentUser.id);
         } catch (error) {
             console.error('Error loading user:', error);
             Alert.alert('Error', 'Failed to load user data');
@@ -223,8 +227,8 @@ const MyAdsScreen = ({ navigation }) => {
                             key={btn.key}
                             onPress={() => filterAds(btn.key)}
                             className={`px-4 py-2 rounded-full border ${filterType === btn.key
-                                    ? 'bg-orange-600 border-orange-600'
-                                    : 'bg-white border-gray-300'
+                                ? 'bg-orange-600 border-orange-600'
+                                : 'bg-white border-gray-300'
                                 }`}
                         >
                             <Text

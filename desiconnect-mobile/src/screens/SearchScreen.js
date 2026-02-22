@@ -234,7 +234,7 @@ const SearchScreen = ({ navigation, route }) => {
 
             {/* --- Filter Modal --- */}
             <Modal visible={showFilterModal} animationType="slide" presentationStyle="pageSheet">
-                <View className="flex-1 bg-white">
+                <SafeAreaView className="flex-1 bg-white" edges={['top']}>
                     <View className="px-4 py-4 border-b border-gray-100 flex-row justify-between items-center bg-gray-50">
                         <Text className="text-xl font-bold text-gray-900">Filters</Text>
                         <TouchableOpacity onPress={() => setShowFilterModal(false)}>
@@ -355,7 +355,7 @@ const SearchScreen = ({ navigation, route }) => {
                             <Text className="text-white font-bold text-lg">Apply Filters</Text>
                         </TouchableOpacity>
                     </View>
-                </View>
+                </SafeAreaView>
             </Modal>
 
             {/* Category Selection Modal */}
