@@ -38,7 +38,26 @@ export const logoutUser = async () => {
 // Get Current User (from API or Local Storage)
 export const getCurrentUser = async () => {
     try {
-        const userStr = await SecureStore.getItemAsync("user");
+        // TEMPORARY DEBUG VISUAL FOR BLUESTACKS/ANDROID 11
+        // Create a 3 second timeout flag
+        let isHanging = true;
+
+        // This will pop up if SecureStore never resolves
+        setTimeout(() => {
+            if (isHanging) {
+                // Must import Alert if not already done, wait, Alert isn't imported here
+                // We'll return a special mock user or log since we can't easily alert from API layer without importing react-native
+                console.warn("🚨 DEBUG ALERT: SecureStore is hanging indefinitely!");
+            }
+        }, 3000);
+
+        const userStr = await Promise.race([
+            SecureStore.getItemAsync("user"),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("SecureStore Hang Timeout")), 3500))
+        ]);
+
+        isHanging = false; // It resolved, clear the flag.
+
         if (!userStr) return null;
 
         const user = JSON.parse(userStr);
@@ -52,6 +71,7 @@ export const getCurrentUser = async () => {
             return null;
         }
     } catch (error) {
-        return null;
+        console.warn("🚨 SecureStore Error Caught:", error);
+        return { isDebugHangError: true, error: error.message }; // Special return to trigger alert in HomeScreen
     }
 };

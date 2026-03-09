@@ -3,19 +3,23 @@ import Constants from "expo-constants";
 
 // 10.0.2.2 is the special alias to your host loopback interface (localhost)
 // on the Android emulator.
+// 10.0.2.2 = Android emulator alias for host localhost
+// 10.0.0.69 = LAN IP for Expo Go on a physical device (same WiFi)
+const LOCAL_IP = Platform.OS === "android" ? "10.0.2.2" : "10.0.0.69";
+
 const ENV = {
     dev: {
-        apiUrl: "https://api.desihelp.online/api/",
-        imgUrl: "https://desihelp.online",
+        apiUrl: `http://${LOCAL_IP}:4000/api/`,
+        imgUrl: `http://${LOCAL_IP}:4000`,
     },
     prod: {
         apiUrl: "https://api.desihelp.online/api/",
-        imgUrl: "https://desihelp.online",
+        imgUrl: "https://desihelp.online",  // Static images are on the frontend server (no www - SSL cert only covers non-www)
     },
 };
 
 const getEnvVars = (env = Constants.expoConfig.releaseChannel) => {
-    // 🌟 Always use Production API for now as per user request
+    // ✅ Production server is up — always use prod
     return ENV.prod;
 };
 

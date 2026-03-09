@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, Image, ActivityIndicator, Alert, TextInput, ScrollView, Modal, Dimensions } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAllCategories } from "../api/categoryApi";
 import { getCurrentUser, logoutUser } from "../api/authApi";
 import ENV from "../Config";
@@ -45,6 +45,7 @@ const COLOR_CLASSES = [
 ];
 
 const HomeScreen = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     // --- STATE ---
     const [categories, setCategories] = useState([]);
     const [user, setUser] = useState(null);
@@ -74,7 +75,18 @@ const HomeScreen = ({ navigation }) => {
             }));
 
             setCategories(formattedCats);
-            setUser(currentUser);
+
+            // TEMPORARY DEBUG VISUAL FOR BLUESTACKS/ANDROID 11
+            if (currentUser && currentUser.isDebugHangError) {
+                Alert.alert(
+                    "🚨 Debug: Startup Hang Detected!",
+                    "The app couldn't read local storage (SecureStore) after 3.5 seconds. This is a known Android 11 / Bluestacks bug preventing the app from starting!\n\nError: " + currentUser.error,
+                    [{ text: "OK" }]
+                );
+                setUser(null); // Continue loading app as guest
+            } else {
+                setUser(currentUser);
+            }
 
             // Default first category
             if (formattedCats.length > 0) {
@@ -139,14 +151,26 @@ const HomeScreen = ({ navigation }) => {
         <SafeAreaView className="bg-white shadow-sm z-50" edges={['top']}>
             <View className="px-4 py-3 flex-row justify-between items-center border-b border-gray-100 h-16">
                 <View className="flex-row items-center gap-2">
-                    <Image source={require("../../assets/icon.png")} className="w-8 h-8 rounded-full" />
+                    <Image source={{ uri: `${ENV.imgUrl}/images/logo.png` }} className="w-8 h-8 rounded-full" />
                     <Text className="text-xl font-bold text-gray-900">Desi Help</Text>
                 </View>
                 <View className="flex-row items-center gap-3">
                     <TouchableOpacity onPress={() => navigation.navigate("Search")} className="p-2">
                         <Ionicons name="search" size={22} color="gray" />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => navigation.navigate("AddAd")} className="bg-orange-600 px-3 py-1.5 rounded-full mr-1">
+                    <TouchableOpacity
+                        onPress={() => {
+                            if (!user) {
+                                Alert.alert("Login Required", "Please log in to post an ad.", [
+                                    { text: "Cancel", style: "cancel" },
+                                    { text: "Login", onPress: () => navigation.navigate("Login") }
+                                ]);
+                            } else {
+                                navigation.navigate("AddAd");
+                            }
+                        }}
+                        className="bg-orange-600 px-3 py-1.5 rounded-full mr-1"
+                    >
                         <Text className="text-white font-bold text-xs">Post Ad</Text>
                     </TouchableOpacity>
                     {user ? (
@@ -347,7 +371,16 @@ const HomeScreen = ({ navigation }) => {
                     Your trusted community hub for Georgia’s Desi network — buy, sell, rent, or post ads with confidence. Connecting people since <Text className="font-bold">2014</Text>.
                 </Text>
                 <TouchableOpacity
-                    onPress={() => navigation.navigate("AddAd")}
+                    onPress={() => {
+                        if (!user) {
+                            Alert.alert("Login Required", "Please log in to post an ad.", [
+                                { text: "Cancel", style: "cancel" },
+                                { text: "Login", onPress: () => navigation.navigate("Login") }
+                            ]);
+                        } else {
+                            navigation.navigate("AddAd");
+                        }
+                    }}
                     className="bg-gray-900 px-8 py-3 rounded-full shadow-lg active:bg-gray-800"
                 >
                     <Text className="text-white font-bold text-lg">Post Your Ad</Text>
@@ -399,7 +432,13 @@ const HomeScreen = ({ navigation }) => {
                 {renderImageGrid()}
                 {renderWelcomeSection()}
                 {renderReviews()}
-                <View className="h-20" />
+
+                {/* Copyright Footer */}
+                <View style={{ backgroundColor: '#1a1a1a', paddingVertical: 14, paddingHorizontal: 20, paddingBottom: 14 + insets.bottom, alignItems: 'center' }}>
+                    <Text style={{ color: '#aaaaaa', fontSize: 12, fontFamily: 'System', letterSpacing: 0.3 }}>
+                        © Beedata Technology. All rights reserved.
+                    </Text>
+                </View>
             </ScrollView>
 
             {/* Category Modal */}
