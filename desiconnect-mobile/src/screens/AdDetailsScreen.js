@@ -64,44 +64,6 @@ const AdDetailsScreen = ({ route, navigation }) => {
         }
     };
 
-    const handleReportAd = () => {
-        Alert.alert(
-            "Report Ad",
-            "Why are you reporting this ad?",
-            [
-                { text: "Inappropriate Content", onPress: () => submitReport("Inappropriate Content") },
-                { text: "Spam / Scam", onPress: () => submitReport("Spam / Scam") },
-                { text: "Illegal Item", onPress: () => submitReport("Illegal Item") },
-                { text: "Cancel", style: "cancel" }
-            ]
-        );
-    };
-
-    const submitReport = (reason) => {
-        // This will be connected to the new backend endpoint later
-        Alert.alert("Report Received", "Thank you. Our moderators will review this ad (Draft Mode).");
-        console.log(`Reporting ad ${adId} for: ${reason}`);
-    };
-
-    const handleBlockUser = () => {
-        Alert.alert(
-            "Block User?",
-            `Are you sure you want to block ${ad.user_name || 'this seller'}? You will no longer see their ads.`,
-            [
-                { text: "Cancel", style: "cancel" },
-                { 
-                    text: "Block", 
-                    style: "destructive", 
-                    onPress: () => {
-                        Alert.alert("User Blocked", "You will no longer see ads from this user (Refresh required).");
-                        console.log(`Blocking user ${ad.user_id}`);
-                        // Logic to add to local/remote blocklist would go here
-                    } 
-                }
-            ]
-        );
-    };
-
     if (loading) {
         return (
             <View className="flex-1 justify-center items-center bg-white">
@@ -187,14 +149,6 @@ const AdDetailsScreen = ({ route, navigation }) => {
                         className="absolute top-12 left-4 bg-white/80 p-2 rounded-full shadow-sm"
                     >
                         <Ionicons name="arrow-back" size={24} color="black" />
-                    </TouchableOpacity>
-
-                    {/* Report Button */}
-                    <TouchableOpacity
-                        onPress={handleReportAd}
-                        className="absolute top-12 right-4 bg-white/80 p-2 rounded-full shadow-sm"
-                    >
-                        <Ionicons name="flag-outline" size={24} color="#ef4444" />
                     </TouchableOpacity>
 
                     {/* Pagination Dots */}
@@ -295,31 +249,18 @@ const AdDetailsScreen = ({ route, navigation }) => {
                     )}
 
                     {/* Seller Info */}
-                    <View className="mt-6 bg-orange-50 p-4 rounded-xl flex-row items-center justify-between">
-                        <View className="flex-row items-center">
-                            <View className="w-12 h-12 bg-orange-200 rounded-full items-center justify-center">
-                                <Text className="text-orange-700 font-bold text-lg">
-                                    {ad.user_name ? ad.user_name.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() : "U"}
-                                </Text>
-                            </View>
-                            <View className="ml-3">
-                                <Text className="text-gray-900 font-bold text-base">
-                                    {ad.user_name || "Unknown Seller"}
-                                </Text>
-                                <Text className="text-gray-500 text-sm">Seller</Text>
-                            </View>
+                    <View className="mt-6 bg-orange-50 p-4 rounded-xl flex-row items-center">
+                        <View className="w-12 h-12 bg-orange-200 rounded-full items-center justify-center">
+                            <Text className="text-orange-700 font-bold text-lg">
+                                {ad.user_name ? ad.user_name.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() : "U"}
+                            </Text>
                         </View>
-                        
-                        {/* Block Button */}
-                        {currentUser?.id !== ad.user_id && (
-                            <TouchableOpacity 
-                                onPress={handleBlockUser}
-                                className="bg-white px-3 py-2 rounded-lg border border-red-100 flex-row items-center"
-                            >
-                                <Ionicons name="ban-outline" size={16} color="#ef4444" />
-                                <Text className="text-red-500 text-xs font-bold ml-1">Block</Text>
-                            </TouchableOpacity>
-                        )}
+                        <View className="ml-3">
+                            <Text className="text-gray-900 font-bold text-base">
+                                {ad.user_name || "Unknown Seller"}
+                            </Text>
+                            <Text className="text-gray-500 text-sm">Seller</Text>
+                        </View>
                     </View>
 
                     <View className="h-20" />

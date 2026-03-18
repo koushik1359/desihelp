@@ -30,7 +30,7 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
       ],
-      "usesCleartextTraffic": false
+      "usesCleartextTraffic": true
     },
     "web": {
       "favicon": "./assets/favicon.png"

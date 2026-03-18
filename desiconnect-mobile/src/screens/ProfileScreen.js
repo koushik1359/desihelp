@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator, Alert, ScrollView, Linking } from "react-native";
+import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator, Alert, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getCurrentUser, logoutUser } from "../api/authApi";
 import { getAdsByUser } from "../api/adApi";
@@ -48,30 +48,6 @@ const ProfileScreen = ({ navigation }) => {
             index: 0,
             routes: [{ name: "Login" }],
         });
-    };
-
-    const handleDeleteAccount = () => {
-        Alert.alert(
-            "Delete Account?",
-            "This action is permanent and will delete all your ads and messages. Are you sure?",
-            [
-                { text: "Cancel", style: "cancel" },
-                { 
-                    text: "Delete My Account", 
-                    style: "destructive", 
-                    onPress: async () => {
-                        // This will be connected to the backend soon
-                        // For now we logout the user to simulate deletion
-                        await logoutUser();
-                        Alert.alert("Account Deleted", "Your request has been submitted. It may take up to 48 hours to complete.");
-                        navigation.reset({
-                            index: 0,
-                            routes: [{ name: "Login" }],
-                        });
-                    } 
-                }
-            ]
-        );
     };
 
     // Calculate insights
@@ -207,48 +183,6 @@ const ProfileScreen = ({ navigation }) => {
                 ) : (
                     ads.map(item => <View key={item.id}>{renderAdItem({ item })}</View>)
                 )}
-
-                {/* Legal & Safety Section */}
-                <View className="mt-8 pt-6 border-t border-gray-100">
-                    <Text className="text-sm font-bold text-gray-400 uppercase mb-4">Legal & Safety</Text>
-                    
-                    <TouchableOpacity 
-                        onPress={() => Linking.openURL(ENV.privacyUrl)}
-                        className="flex-row items-center justify-between py-3 border-b border-gray-50"
-                    >
-                        <View className="flex-row items-center">
-                            <Ionicons name="shield-checkmark-outline" size={20} color="#6b7280" />
-                            <Text className="text-gray-700 ml-3 font-medium">Privacy Policy</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity 
-                        onPress={() => Linking.openURL(ENV.termsUrl)}
-                        className="flex-row items-center justify-between py-3 border-b border-gray-50"
-                    >
-                        <View className="flex-row items-center">
-                            <Ionicons name="document-text-outline" size={20} color="#6b7280" />
-                            <Text className="text-gray-700 ml-3 font-medium">Terms of Service</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity 
-                        onPress={handleDeleteAccount}
-                        className="flex-row items-center justify-between py-3 mt-2"
-                    >
-                        <View className="flex-row items-center">
-                            <Ionicons name="trash-outline" size={20} color="#ef4444" />
-                            <Text className="text-red-500 ml-3 font-bold">Delete Account</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={18} color="#fecaca" />
-                    </TouchableOpacity>
-                    
-                    <Text className="text-gray-400 text-[10px] text-center mt-6">
-                        Desi Help Mobile • v1.0.0
-                    </Text>
-                </View>
 
                 <View className="h-10" />
             </ScrollView>
