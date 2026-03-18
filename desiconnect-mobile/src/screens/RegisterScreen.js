@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { registerUser } from "../api/authApi";
+import ENV from "../Config";
 
 const RegisterScreen = ({ navigation }) => {
     const [name, setName] = useState("");
@@ -79,6 +80,14 @@ const RegisterScreen = ({ navigation }) => {
                         <Text className="text-white text-center font-bold text-lg">Sign Up</Text>
                     )}
                 </TouchableOpacity>
+
+                {/* Privacy Policy Notice */}
+                <Text className="text-gray-500 text-xs text-center mt-4 px-4 line-height-16">
+                    By signing up, you agree to our{" "}
+                    <Text className="text-orange-600 font-bold underline" onPress={() => Linking.openURL(ENV.termsUrl)}>Terms of Service</Text>
+                    {" "}and{" "}
+                    <Text className="text-orange-600 font-bold underline" onPress={() => Linking.openURL(ENV.privacyUrl)}>Privacy Policy</Text>.
+                </Text>
 
                 <TouchableOpacity onPress={() => navigation.navigate("Login")} className="mt-4">
                     <Text className="text-center text-gray-600">

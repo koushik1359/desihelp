@@ -11,10 +11,14 @@ const ENV = {
     dev: {
         apiUrl: `http://${LOCAL_IP}:4000/api/`,
         imgUrl: `http://${LOCAL_IP}:4000`,
+        privacyUrl: "https://desihelp.online/privacy",
+        termsUrl: "https://desihelp.online/terms",
     },
     prod: {
         apiUrl: "https://api.desihelp.online/api/",
-        imgUrl: "https://desihelp.online",  // Static images are on the frontend server (no www - SSL cert only covers non-www)
+        imgUrl: "https://desihelp.online",
+        privacyUrl: "https://desihelp.online/privacy",
+        termsUrl: "https://desihelp.online/terms",
     },
 };
 
