@@ -232,7 +232,9 @@ const AddAdScreen = ({ navigation, route }) => {
                 ]);
             }
         } catch (error) {
-            Alert.alert("Error", editMode ? "Failed to update ad. Please try again." : "Failed to post ad. Please try again.");
+            console.error(error);
+            const errorMsg = error.response ? JSON.stringify(error.response.data) : error.message;
+            Alert.alert("Error", `Failed to post ad: ${errorMsg}`);
         } finally {
             setSubmitting(false);
         }
@@ -250,7 +252,10 @@ const AddAdScreen = ({ navigation, route }) => {
             const displayAddress = dynamicFields[key]?.address || dynamicFields[key] || "";
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">
+                        {field.field_label || field.label || key}
+                        {field.required ? <Text className="text-red-500"> *</Text> : null}
+                    </Text>
                     <TouchableOpacity
                         onPress={() => {
                             setActiveLocationField(key);
@@ -274,10 +279,14 @@ const AddAdScreen = ({ navigation, route }) => {
         if ((type === 'text' || type === 'number') && !isLocationField) {
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">
+                        {field.field_label || field.label || key}
+                        {field.required ? <Text className="text-red-500"> *</Text> : null}
+                    </Text>
                     <TextInput
-                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base"
+                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base text-gray-900"
                         placeholder={field.placeholder || `Enter ${field.field_label || field.label || key}`}
+                        placeholderTextColor="#9ca3af"
                         keyboardType={type === 'number' ? 'numeric' : 'default'}
                         onChangeText={(text) => handleDynamicChange(key, text)}
                         value={dynamicFields[key] || ""}
@@ -290,10 +299,14 @@ const AddAdScreen = ({ navigation, route }) => {
         if (type === 'textarea' && !isLocationField) {
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">
+                        {field.field_label || field.label || key}
+                        {field.required ? <Text className="text-red-500"> *</Text> : null}
+                    </Text>
                     <TextInput
-                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base min-h-[100px]"
+                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base min-h-[100px] text-gray-900"
                         placeholder={field.placeholder || `Enter ${field.field_label || field.label || key}`}
+                        placeholderTextColor="#9ca3af"
                         multiline
                         textAlignVertical="top"
                         onChangeText={(text) => handleDynamicChange(key, text)}
@@ -312,7 +325,10 @@ const AddAdScreen = ({ navigation, route }) => {
 
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">
+                        {field.field_label || field.label || key}
+                        {field.required ? <Text className="text-red-500"> *</Text> : null}
+                    </Text>
                     {/* Simplified Select uses a horizontal scrollview of chips for now */}
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                         {options.map((opt, idx) => (
@@ -346,7 +362,10 @@ const AddAdScreen = ({ navigation, route }) => {
             const dateValue = dynamicFields[key] ? new Date(dynamicFields[key]) : new Date();
             return (
                 <View key={field.id} className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">{field.field_label || field.label || key}</Text>
+                    <Text className="text-gray-700 font-medium mb-1">
+                        {field.field_label || field.label || key}
+                        {field.required ? <Text className="text-red-500"> *</Text> : null}
+                    </Text>
                     <TouchableOpacity
                         onPress={() => setShowDatePicker(prev => ({ ...prev, [key]: true }))}
                         className="bg-gray-50 border border-gray-200 rounded-lg p-3"
@@ -384,131 +403,109 @@ const AddAdScreen = ({ navigation, route }) => {
             <ScrollView className="flex-1 px-5 py-4">
 
                 {/* 1. Category Selection */}
-                <Text className="text-gray-500 uppercase text-xs font-bold mb-2">Category</Text>
                 <TouchableOpacity
                     onPress={() => setShowCategoryModal(true)}
-                    className="flex-row items-center justify-between bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6"
+                    className="border-b border-gray-200 py-3 mb-4 flex-row items-center justify-between"
                 >
-                    <Text className="text-gray-900 font-medium text-lg">
-                        {selectedCategory ? selectedCategory.category_name : "Select a Category"}
+                    <Text className={`text-base ${selectedCategory ? 'text-gray-900' : 'text-gray-400'}`}>
+                        {selectedCategory ? selectedCategory.category_name : "Select Category"}
                     </Text>
-                    <Ionicons name="chevron-down" size={20} color="gray" />
+                    <Ionicons name="chevron-down" size={18} color="gray" />
                 </TouchableOpacity>
 
-                {/* 2. Dynamic Fields (matching web app order) */}
-                {categoryFields.length > 0 && (
-                    <View className="mb-6">
-                        <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Additional Details</Text>
+                {/* 2. Mandatory Note */}
+                <Text className="text-xs text-gray-500 mb-2 italic">Fields marked with <Text className="text-red-500">*</Text> are mandatory.</Text>
+
+                {/* 2. Dynamic Fields */}
+                {selectedCategory && categoryFields.length > 0 ? (
+                    <View className="mb-4">
                         {categoryFields.map(renderDynamicInput)}
                     </View>
+                ) : (
+                    <Text className="text-gray-500 text-sm mb-4">No dynamic fields available.</Text>
                 )}
 
-                {/* 3. Basic Info */}
-                <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Basic Details</Text>
-
+                {/* 3. Title */}
                 <View className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">Ad Title *</Text>
+                    <Text className="text-gray-700 font-medium mb-1">Title <Text className="text-red-500">*</Text></Text>
                     <TextInput
-                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base"
-                        placeholder="e.g. Spacious 2BHK Apartment"
+                        className="border-b border-gray-200 py-3 text-base text-gray-900"
+                        placeholder="e.g. 2BHK Apartment for Rent"
+                        placeholderTextColor="#9ca3af"
                         onChangeText={(text) => handleStaticChange("title", text)}
+                        value={formData.title}
                     />
                 </View>
 
+                {/* 4. Price */}
                 <View className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">Price ($) *</Text>
+                    <Text className="text-gray-700 font-medium mb-1">Price <Text className="text-red-500">*</Text></Text>
                     <TextInput
-                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base"
-                        placeholder="0.00"
+                        className="border-b border-gray-200 py-3 text-base text-gray-900"
+                        placeholder="e.g. 1500"
+                        placeholderTextColor="#9ca3af"
                         keyboardType="numeric"
                         onChangeText={(text) => handleStaticChange("price", text)}
+                        value={formData.price}
                     />
                 </View>
 
+                {/* 5. Location */}
                 <View className="mb-4">
-                    <Text className="text-gray-700 font-medium mb-1">Location *</Text>
+                    <Text className="text-gray-700 font-medium mb-1">Location <Text className="text-red-500">*</Text></Text>
                     <TouchableOpacity
                         onPress={() => {
-                            setActiveLocationField(null); // Ensure it's for static basic details
+                            setActiveLocationField(null);
                             setShowMapModal(true);
                         }}
-                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex-row items-center justify-between"
+                        className="bg-orange-500 self-start px-4 py-2 rounded-md flex-row items-center"
                     >
-                        <View className="flex-row items-center flex-1">
-                            <Ionicons name="location-outline" size={20} color="#ea580c" />
-                            <Text className={`ml-2 flex-1 ${locationInput ? 'text-gray-900' : 'text-gray-400'}`} numberOfLines={1}>
-                                {locationInput || "Select Location"}
-                            </Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={20} color="gray" />
-                    </TouchableOpacity>
-                    {locationCoords && (
-                        <Text className="text-xs text-gray-500 mt-1">
-                            Lat: {locationCoords.latitude.toFixed(6)}, Lng: {locationCoords.longitude.toFixed(6)}
+                        <Ionicons name="location-sharp" size={16} color="white" />
+                        <Text className="text-white font-semibold ml-1 text-sm">
+                            {locationInput ? locationInput : "Select Location"}
                         </Text>
-                    )}
+                    </TouchableOpacity>
                 </View>
 
+                {/* 6. Description */}
                 <View className="mb-6">
-                    <Text className="text-gray-700 font-medium mb-1">Description</Text>
+                    <Text className="text-gray-700 font-medium mb-1">Description <Text className="text-red-500">*</Text></Text>
                     <TextInput
-                        className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base min-h-[100px]"
-                        placeholder="Describe your ad..."
+                        className="border-b border-gray-200 py-3 text-base text-gray-900 min-h-[120px]"
+                        placeholder="Describe your ad in detail..."
+                        placeholderTextColor="#9ca3af"
                         multiline
                         textAlignVertical="top"
                         onChangeText={(text) => handleStaticChange("description", text)}
+                        value={formData.description}
                     />
                 </View>
 
+                {/* 7. Upload Images */}
+                <Text className="text-orange-500 font-bold text-lg text-center mb-3">Upload Your Images</Text>
+                <TouchableOpacity
+                    onPress={pickImage}
+                    className="border-2 border-dashed border-orange-400 rounded-lg p-8 items-center justify-center mb-4"
+                >
+                    <Ionicons name="cloud-upload-outline" size={32} color="#f97316" />
+                    <Text className="text-gray-400 text-sm mt-2">Tap to browse images</Text>
+                </TouchableOpacity>
 
-
-                {/* 4. Contact Info */}
-                <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Contact Info</Text>
-                <View className="flex-row gap-4 mb-6">
-                    <View className="flex-1">
-                        <Text className="text-gray-700 font-medium mb-1">Phone</Text>
-                        <TextInput
-                            className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base"
-                            placeholder="+1 123..."
-                            keyboardType="phone-pad"
-                            onChangeText={(text) => handleStaticChange("contact_phone", text)}
-                        />
-                    </View>
-                    <View className="flex-1">
-                        <Text className="text-gray-700 font-medium mb-1">Email</Text>
-                        <TextInput
-                            className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-base"
-                            placeholder="email@example.com"
-                            keyboardType="email-address"
-                            autoCapitalize="none"
-                            onChangeText={(text) => handleStaticChange("contact_email", text)}
-                        />
-                    </View>
-                </View>
-
-                {/* 5. Images */}
-                <Text className="text-gray-500 uppercase text-xs font-bold mb-4">Photos</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-8">
-                    <TouchableOpacity
-                        onPress={pickImage}
-                        className="w-24 h-24 bg-gray-100 rounded-xl items-center justify-center border border-dashed border-gray-400 mr-3"
-                    >
-                        <Ionicons name="camera-outline" size={32} color="gray" />
-                        <Text className="text-xs text-gray-500 mt-1">Add Photo</Text>
-                    </TouchableOpacity>
-
-                    {images.map((img, index) => (
-                        <View key={index} className="relative mr-3">
-                            <Image source={{ uri: img.uri }} className="w-24 h-24 rounded-xl" />
-                            <TouchableOpacity
-                                onPress={() => removeImage(index)}
-                                className="absolute -top-2 -right-2 bg-red-500 rounded-full w-6 h-6 items-center justify-center border-2 border-white"
-                            >
-                                <Ionicons name="close" size={14} color="white" />
-                            </TouchableOpacity>
-                        </View>
-                    ))}
-                </ScrollView>
+                {images.length > 0 && (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6">
+                        {images.map((img, index) => (
+                            <View key={index} className="relative mr-3">
+                                <Image source={{ uri: img.uri }} className="w-24 h-24 rounded-xl" />
+                                <TouchableOpacity
+                                    onPress={() => removeImage(index)}
+                                    className="absolute -top-2 -right-2 bg-red-500 rounded-full w-6 h-6 items-center justify-center border-2 border-white"
+                                >
+                                    <Ionicons name="close" size={14} color="white" />
+                                </TouchableOpacity>
+                            </View>
+                        ))}
+                    </ScrollView>
+                )}
 
                 {/* Submit Button */}
                 <TouchableOpacity
@@ -524,6 +521,7 @@ const AddAdScreen = ({ navigation, route }) => {
                 </TouchableOpacity>
 
             </ScrollView>
+
 
             {/* Category Modal */}
             <Modal visible={showCategoryModal} animationType="slide" transparent={true}>

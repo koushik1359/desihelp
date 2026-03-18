@@ -111,10 +111,10 @@ const ProfileScreen = ({ navigation }) => {
                 <View className="items-center mb-6">
                     <View className="w-24 h-24 bg-orange-100 rounded-full items-center justify-center mb-3 border-4 border-white shadow-sm">
                         <Text className="text-4xl font-bold text-orange-600">
-                            {user?.username?.charAt(0).toUpperCase() || "U"}
+                            {user?.name ? user.name.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() : "U"}
                         </Text>
                     </View>
-                    <Text className="text-xl font-bold text-gray-900">{user?.username}</Text>
+                    <Text className="text-xl font-bold text-gray-900">{user?.name}</Text>
                     <Text className="text-gray-500">{user?.email}</Text>
 
                     <View className="flex-row flex-wrap justify-center mt-4 gap-3">

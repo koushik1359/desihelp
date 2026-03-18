@@ -159,7 +159,7 @@ const ChatScreen = ({ route, navigation }) => {
                 </TouchableOpacity>
                 <View className="w-10 h-10 bg-orange-100 rounded-full items-center justify-center mr-3">
                     <Text className="text-orange-600 font-bold text-lg">
-                        {(receiverName || "U").charAt(0).toUpperCase()}
+                        {(receiverName || "U").split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase()}
                     </Text>
                 </View>
                 <View className="flex-1">

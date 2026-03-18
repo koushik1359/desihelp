@@ -252,7 +252,7 @@ const AdDetailsScreen = ({ route, navigation }) => {
                     <View className="mt-6 bg-orange-50 p-4 rounded-xl flex-row items-center">
                         <View className="w-12 h-12 bg-orange-200 rounded-full items-center justify-center">
                             <Text className="text-orange-700 font-bold text-lg">
-                                {ad.user_name ? ad.user_name.charAt(0).toUpperCase() : "U"}
+                                {ad.user_name ? ad.user_name.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() : "U"}
                             </Text>
                         </View>
                         <View className="ml-3">
